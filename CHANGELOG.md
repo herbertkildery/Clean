@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [4.0.3] - 2026-12-20
+
+### Adicionado
+- Link curto via GitHub Pages: `irm https://herbertkildery.github.io/Clean | iex` (publicado a cada release).
+
 ## [4.0.2] - 2026-12-20
 
 ### Corrigido
