@@ -46,7 +46,7 @@ Mais exemplos:
 & ([scriptblock]::Create((irm https://get.clean.win))) -Mode Deep -Skip Defender
 
 # Versão fixa (recomendado em ambientes corporativos)
-irm https://get.clean.win/v/4.0.1 | iex
+irm https://get.clean.win/v/4.0.2 | iex
 ```
 
 <details>
