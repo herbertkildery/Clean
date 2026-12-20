@@ -136,8 +136,7 @@ $u = 'https://herbertkildery.github.io/Clean'
 & ([scriptblock]::Create((irm $u))) -Only BrowserCache,BrowserHistory -CloseApps
 ```
 
-Para fixar uma versão específica, use o link da release correspondente:
-`https://github.com/herbertkildery/Clean/releases/download/v4.0.3/get.ps1`
+Para fixar uma versão específica, use o link `https://github.com/herbertkildery/Clean/releases/download/v<versão>/get.ps1` da release desejada.
 
 Para ler o código antes de executar:
 
