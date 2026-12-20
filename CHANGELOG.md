@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [4.0.1] - 2026-12-20
+
+### Corrigido
+- `get.ps1` apontava para o repositório errado (404 ao baixar o `Clean.ps1`); agora usa `herbertkildery/Clean`.
+
 ## [4.0.0] - 2026-12-20
 
 Reescrita para produção. Parte do comportamento padrão mudou para ser **seguro por padrão**.
