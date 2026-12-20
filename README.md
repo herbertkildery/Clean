@@ -4,8 +4,8 @@
 
 **Limpeza profunda e segura de disco para Windows 10/11 — em uma linha, sem baixar nada.**
 
-[![CI](https://github.com/Kildery/Clean/actions/workflows/ci.yml/badge.svg)](https://github.com/Kildery/Clean/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Kildery/Clean)](https://github.com/Kildery/Clean/releases/latest)
+[![CI](https://github.com/herbertkildery/Clean/actions/workflows/ci.yml/badge.svg)](https://github.com/herbertkildery/Clean/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/herbertkildery/Clean)](https://github.com/herbertkildery/Clean/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
 
 </div>
@@ -46,14 +46,14 @@ Mais exemplos:
 & ([scriptblock]::Create((irm https://get.clean.win))) -Mode Deep -Skip Defender
 
 # Versão fixa (recomendado em ambientes corporativos)
-irm https://get.clean.win/v/4.0.0 | iex
+irm https://get.clean.win/v/4.0.1 | iex
 ```
 
 <details>
 <summary>Prefere baixar e ler antes de executar?</summary>
 
 ```powershell
-irm https://github.com/Kildery/Clean/releases/latest/download/Clean.ps1 -OutFile Clean.ps1
+irm https://github.com/herbertkildery/Clean/releases/latest/download/Clean.ps1 -OutFile Clean.ps1
 Get-Content .\Clean.ps1 | more            # leia
 .\Clean.ps1 -DryRun                        # simule
 .\Clean.ps1                                # execute
@@ -95,7 +95,7 @@ Veja todos os módulos com `-List`. Cada módulo tem um **risco**:
 - **Ponto de restauração** criado automaticamente antes de qualquer ação de risco Medium/High (o Windows limita a 1 a cada 24 h).
 - **Sem seguir links/junctions**, sem tocar em pastas fora da lista, sem apagar a pasta raiz dos caches.
 - **Verificação de integridade:** o `get.ps1` de cada release embute o SHA-256 do `Clean.ps1` e aborta se não conferir.
-- **Procedência:** artefatos com atestado do GitHub Actions: `gh attestation verify Clean.ps1 --repo Kildery/Clean`.
+- **Procedência:** artefatos com atestado do GitHub Actions: `gh attestation verify Clean.ps1 --repo herbertkildery/Clean`.
 - **Sem rede** além do download inicial. Detalhes em [SECURITY.md](SECURITY.md).
 
 ## Requisitos
@@ -119,7 +119,7 @@ O log completo de cada execução fica em `%ProgramData%\Clean\logs`.
 O comando funciona assim que existir uma release. Há três formas de ter a URL, da mais simples à mais "bonita":
 
 1. **Direto do GitHub (grátis, imediato).**
-   `irm https://github.com/Kildery/Clean/releases/latest/download/get.ps1 | iex`
+   `irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1 | iex`
 2. **Domínio curto com Cloudflare Worker (recomendado).** Compre/aponte um domínio (ex.: `clean.win`) para o
    Cloudflare, publique [`infra/cloudflare-worker`](infra/cloudflare-worker) com `npx wrangler deploy` e descomente a rota em
    `wrangler.toml`. O Worker serve o `get.ps1` da última release em `/` e versões fixas em `/v/<versão>`.
