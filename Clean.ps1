@@ -74,7 +74,7 @@ param(
     [switch]$ElevatedChild
 )
 
-$script:Version = '4.0.1'
+$script:Version = '4.0.2'
 $script:ModeRank = @{ Safe = 1; Standard = 2; Deep = 3 }
 
 $script:Cfg = @{
@@ -113,8 +113,9 @@ function Set-CleanConfig {
     if ($null -ne $DryRun) { $script:Cfg.DryRun = [bool]$DryRun }
     if ($null -ne $Yes) { $script:Cfg.Yes = [bool]$Yes }
     if ($null -ne $CloseApps) { $script:Cfg.CloseApps = [bool]$CloseApps }
-    if ($PSBoundParameters.ContainsKey('Only')) { $script:Cfg.Only = @($Only) }
-    if ($PSBoundParameters.ContainsKey('Skip')) { $script:Cfg.Skip = @($Skip) }
+    # [string[]] converte $null em @('') ao receber uma lista vazia: descarta entradas vazias.
+    if ($PSBoundParameters.ContainsKey('Only')) { $script:Cfg.Only = @($Only | Where-Object { $_ -and $_.Trim() }) }
+    if ($PSBoundParameters.ContainsKey('Skip')) { $script:Cfg.Skip = @($Skip | Where-Object { $_ -and $_.Trim() }) }
 }
 
 function Write-Log {
