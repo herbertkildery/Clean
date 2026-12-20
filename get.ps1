@@ -37,7 +37,7 @@
     $ProgressPreference = 'SilentlyContinue'
 
     # --- Valores carimbados pelo workflow de release (nao edite manualmente) ---
-    $Repo = 'Kildery/Clean'
+    $Repo = 'herbertkildery/Clean'
     $Tag = '__CLEAN_TAG__'
     $ExpectedSha256 = '__CLEAN_SHA256__'
     # ---------------------------------------------------------------------------
