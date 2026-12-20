@@ -15,7 +15,7 @@ Executar um script remoto exige confiança. O Clean reduz esse risco assim:
    do GitHub Actions (`gh attestation verify Clean.ps1 --repo herbertkildery/Clean`).
 3. **Zero telemetria.** O Clean não faz nenhuma requisição de rede além do download inicial.
 4. **Auditável.** Rode primeiro com `-DryRun`, ou baixe e leia o script antes de executar.
-5. **Versão fixa.** Use `https://get.clean.win/v/4.0.1` (ou o link de release da tag) em vez de `latest`.
+5. **Versão fixa.** Use `https://get.clean.win/v/4.0.2` (ou o link de release da tag) em vez de `latest`.
 
 ## O que o Clean grava no disco
 
