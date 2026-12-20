@@ -1,0 +1,4 @@
+.vscode/
+*.log
+dist/
+TestResults.xml
