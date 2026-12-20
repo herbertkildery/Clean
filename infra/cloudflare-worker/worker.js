@@ -3,7 +3,7 @@
 //   /v/4.0.0       -> releases/download/v4.0.0/get.ps1   (versão fixa)
 // O script em si carrega o hash SHA-256 do Clean.ps1; este Worker não precisa ser "confiável"
 // além de servir o get.ps1 correto.
-const REPO = 'Kildery/Clean';
+const REPO = 'herbertkildery/Clean';
 
 export default {
   async fetch(request) {
