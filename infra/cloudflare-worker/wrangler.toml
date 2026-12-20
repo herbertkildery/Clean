@@ -1,0 +1,6 @@
+name = "clean-get"
+main = "worker.js"
+compatibility_date = "2024-11-01"
+
+# Depois de apontar o domínio para a sua conta Cloudflare, descomente e ajuste:
+# routes = [{ pattern = "get.clean.win", custom_domain = true }]
