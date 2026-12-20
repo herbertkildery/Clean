@@ -55,7 +55,7 @@
     Executa somente a limpeza de Docker e a compactação do WSL.
 
 .LINK
-    https://github.com/Kildery/Clean
+    https://github.com/herbertkildery/Clean
 #>
 [CmdletBinding()]
 param(
@@ -74,7 +74,7 @@ param(
     [switch]$ElevatedChild
 )
 
-$script:Version = '4.0.0'
+$script:Version = '4.0.1'
 $script:ModeRank = @{ Safe = 1; Standard = 2; Deep = 3 }
 
 $script:Cfg = @{
