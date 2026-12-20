@@ -74,7 +74,7 @@ param(
     [switch]$ElevatedChild
 )
 
-$script:Version = '4.0.2'
+$script:Version = '4.0.3'
 $script:ModeRank = @{ Safe = 1; Standard = 2; Deep = 3 }
 
 $script:Cfg = @{
