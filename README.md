@@ -1,155 +1,150 @@
-<div align="center">
+# Clean
 
-# 🧹 Clean
-
-**Limpeza profunda e segura de disco para Windows 10/11 — em uma linha, sem baixar nada.**
+Ferramenta de limpeza de disco e manutenção para Windows 10 e 11. Executa direto do PowerShell, sem instalação, com simulação prévia e confirmação antes de qualquer ação de risco.
 
 [![CI](https://github.com/herbertkildery/Clean/actions/workflows/ci.yml/badge.svg)](https://github.com/herbertkildery/Clean/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/herbertkildery/Clean)](https://github.com/herbertkildery/Clean/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-blue.svg)](LICENSE)
 
-</div>
+## Uso
 
-```powershell
-irm https://get.clean.win | iex
-```
-
-> Sem telemetria · sem dependências · código aberto · hash SHA-256 verificado a cada execução
-
-## Início rápido
-
-Abra o **PowerShell** (não precisa ser como administrador: o Clean pede elevação sozinho) e execute:
+Abra o PowerShell e execute:
 
 ```powershell
-irm https://get.clean.win | iex
+irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1 | iex
 ```
 
-Quer ver o que seria removido **sem apagar nada**? Passe parâmetros assim:
+O Clean solicita privilégios de administrador automaticamente. Antes de executar, o script baixado é verificado por SHA-256.
+
+Para passar parâmetros, use o formato abaixo:
 
 ```powershell
-& ([scriptblock]::Create((irm https://get.clean.win))) -DryRun
+& ([scriptblock]::Create((irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1))) -Mode Safe -DryRun
 ```
 
-Mais exemplos:
-
-```powershell
-# Automático e sem risco (bom para tarefa agendada)
-& ([scriptblock]::Create((irm https://get.clean.win))) -Mode Safe -Yes
-
-# Manutenção completa, simulando primeiro
-& ([scriptblock]::Create((irm https://get.clean.win))) -Mode Deep -DryRun
-
-# Somente Docker e WSL
-& ([scriptblock]::Create((irm https://get.clean.win))) -Only Docker,Wsl
-
-# Tudo, exceto a varredura do Defender
-& ([scriptblock]::Create((irm https://get.clean.win))) -Mode Deep -Skip Defender
-
-# Versão fixa (recomendado em ambientes corporativos)
-irm https://get.clean.win/v/4.0.2 | iex
-```
-
-<details>
-<summary>Prefere baixar e ler antes de executar?</summary>
-
-```powershell
-irm https://github.com/herbertkildery/Clean/releases/latest/download/Clean.ps1 -OutFile Clean.ps1
-Get-Content .\Clean.ps1 | more            # leia
-.\Clean.ps1 -DryRun                        # simule
-.\Clean.ps1                                # execute
-```
-</details>
+> Recomendação: execute a primeira vez com `-DryRun`. Ele simula toda a limpeza e informa quanto espaço seria liberado, sem alterar nada.
 
 ## Modos
 
-| Modo | O que faz | Perguntas |
+| Modo | Conteúdo | Confirmações |
 |---|---|---|
-| **Safe** | Apenas temporários (com +2 dias), caches, miniaturas, dumps e DNS. | Nenhuma |
-| **Standard** *(padrão)* | Safe + Lixeira, histórico dos navegadores, Docker, WSL, Windows.old, pontos de restauração antigos. | Uma por item |
-| **Deep** | Standard + DISM, SFC, WinSxS, Defender, logs de eventos, Prefetch, hibernação, Copilot, rede, Windows Update, senhas salvas. | Uma por item; ações irreversíveis exigem digitar `SIM` |
+| `Safe` | Arquivos temporários, caches e dumps de erro. Remove apenas temporários com mais de 2 dias. | Nenhuma |
+| `Standard` (padrão) | `Safe` + Lixeira, histórico de navegação, Docker, WSL, Windows.old e pontos de restauração antigos. | Uma por item |
+| `Deep` | `Standard` + manutenção do sistema (DISM, SFC, WinSxS, Defender, logs, rede e outros). | Uma por item; ações irreversíveis exigem digitar `SIM` |
 
-Veja todos os módulos com `-List`. Cada módulo tem um **risco**:
+## O que é limpo
 
-- **Low** – recriado automaticamente pelo Windows/apps; roda sem perguntar.
-- **Medium** – pede confirmação `S/N` (aceita automaticamente com `-Yes`).
-- **High** – irreversível; exige digitar `SIM`. **Nunca** é aceito por `-Yes`, a menos que você cite o módulo em `-Only`.
+| Módulo | Descrição | Modo |
+|---|---|---|
+| `UserTemp` | Temporários e cache de internet de todos os usuários | Safe |
+| `SystemTemp` | `Windows\Temp` | Safe |
+| `BrowserCache` | Cache de Chrome, Edge, Brave, Vivaldi, Opera, Opera GX e Firefox (todos os perfis) | Safe |
+| `CrashDumps` | Dumps de memória e relatórios de erro (WER) | Safe |
+| `Thumbnails` | Cache de miniaturas e ícones | Safe |
+| `WindowsUpdateCache` | Downloads do Windows Update já baixados | Safe |
+| `DeliveryOptimization` | Cache de Otimização de Entrega | Safe |
+| `DevCaches` | Caches de npm, pip e NuGet | Safe |
+| `DnsCache` | Cache DNS | Safe |
+| `RecycleBin` | Esvazia a Lixeira | Standard |
+| `BrowserHistory` | Histórico de navegação (favoritos, senhas e cookies são preservados) | Standard |
+| `Docker` | Imagens, containers parados e cache de build sem uso (volumes são preservados) | Standard |
+| `Wsl` | Compacta os discos virtuais `.vhdx` do WSL e do Docker Desktop | Standard |
+| `WindowsOld` | Remove `Windows.old` | Standard |
+| `RestorePoints` | Pontos de restauração com mais de 30 dias | Standard |
+| `Spooler` | Fila de impressão | Deep |
+| `Hibernation` | Desativa a hibernação e remove `hiberfil.sys` | Deep |
+| `Copilot` | Remove e desativa o Microsoft Copilot | Deep |
+| `EventLogs` | Limpa os logs de eventos do Windows | Deep |
+| `Prefetch` | Limpa o Prefetch | Deep |
+| `Dism` | `DISM /RestoreHealth` | Deep |
+| `Sfc` | `sfc /scannow` | Deep |
+| `ComponentCleanup` | Limpeza do Component Store (WinSxS) | Deep |
+| `WindowsUpdate` | Busca e instala atualizações | Deep |
+| `Defender` | Atualiza definições e executa varredura completa | Deep |
+| `NetworkReset` | Reseta Winsock e TCP/IP (exige reinicialização) | Deep |
+| `BrowserPasswords` | Remove senhas salvas dos navegadores, com backup protegido. **Risco alto** | Deep |
+| `ResetBase` | `WinSxS /ResetBase`, irreversível. **Risco alto** | Deep |
+
+Execute `-List` para ver a lista completa na sua versão.
 
 ## Parâmetros
 
 | Parâmetro | Descrição |
 |---|---|
-| `-Mode Safe\|Standard\|Deep` | Conjunto de módulos (padrão: `Standard`). |
-| `-DryRun` | Simula tudo e mostra quanto espaço seria liberado. Nada é alterado. |
-| `-Only A,B` / `-Skip A,B` | Executa só estes módulos / pula estes módulos. |
-| `-Yes` | Responde "sim" às confirmações de risco Medium. Não reinicia o PC. |
-| `-CloseApps` | Fecha navegadores abertos antes de limpar (sem isso, arquivos em uso são ignorados). |
+| `-Mode Safe\|Standard\|Deep` | Define o conjunto de módulos. Padrão: `Standard`. |
+| `-DryRun` | Simula a execução. Nada é alterado. |
+| `-Only <módulos>` | Executa somente os módulos informados, separados por vírgula. |
+| `-Skip <módulos>` | Ignora os módulos informados. |
+| `-Yes` | Aceita automaticamente as confirmações de risco médio. Não reinicia o computador. |
+| `-CloseApps` | Fecha os navegadores abertos antes da limpeza. Sem isso, arquivos em uso são ignorados. |
 | `-NoRestorePoint` | Não cria ponto de restauração. |
-| `-Reboot` | Reinicia ao final sem perguntar. |
-| `-List` | Lista os módulos e sai. |
-| `-LogDir <pasta>` | Pasta dos logs (padrão: `%ProgramData%\Clean\logs`). |
+| `-Reboot` | Reinicia o computador ao final, sem perguntar. |
+| `-List` | Lista os módulos disponíveis e sai. |
+| `-LogDir <pasta>` | Pasta dos logs. Padrão: `%ProgramData%\Clean\logs`. |
+
+## Exemplos
+
+Os exemplos usam `$u` como atalho para o endereço do script:
+
+```powershell
+$u = 'https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1'
+```
+
+```powershell
+# Simular a limpeza padrão
+& ([scriptblock]::Create((irm $u))) -DryRun
+
+# Limpeza segura e automática (adequada para tarefa agendada)
+& ([scriptblock]::Create((irm $u))) -Mode Safe -Yes
+
+# Manutenção completa, sem a varredura do Defender
+& ([scriptblock]::Create((irm $u))) -Mode Deep -Skip Defender
+
+# Apenas Docker e WSL
+& ([scriptblock]::Create((irm $u))) -Only Docker,Wsl
+
+# Fechar os navegadores e limpar cache e histórico
+& ([scriptblock]::Create((irm $u))) -Only BrowserCache,BrowserHistory -CloseApps
+```
+
+Para fixar uma versão específica, use o link da release correspondente:
+`https://github.com/herbertkildery/Clean/releases/download/v4.0.2/get.ps1`
+
+Para ler o código antes de executar:
+
+```powershell
+irm https://github.com/herbertkildery/Clean/releases/latest/download/Clean.ps1 -OutFile Clean.ps1
+.\Clean.ps1 -DryRun
+```
 
 ## Segurança
 
-- **Proteção de dados:** o Clean **não** apaga favoritos, cookies, senhas nem autopreenchimento por padrão.
-  Remover senhas é um módulo à parte (`BrowserPasswords`), exige `SIM` e cria backup com acesso restrito.
-- **Ponto de restauração** criado automaticamente antes de qualquer ação de risco Medium/High (o Windows limita a 1 a cada 24 h).
-- **Sem seguir links/junctions**, sem tocar em pastas fora da lista, sem apagar a pasta raiz dos caches.
-- **Verificação de integridade:** o `get.ps1` de cada release embute o SHA-256 do `Clean.ps1` e aborta se não conferir.
-- **Procedência:** artefatos com atestado do GitHub Actions: `gh attestation verify Clean.ps1 --repo herbertkildery/Clean`.
-- **Sem rede** além do download inicial. Detalhes em [SECURITY.md](SECURITY.md).
+- **Dados do usuário:** favoritos, cookies, senhas e autopreenchimento não são removidos por padrão. A remoção de senhas é um módulo separado, exige digitar `SIM` e gera backup com acesso restrito.
+- **Reversão:** um ponto de restauração é criado antes de ações de risco médio ou alto (o Windows permite um a cada 24 horas).
+- **Escopo:** apenas caminhos conhecidos são tocados; links simbólicos e junctions não são seguidos.
+- **Integridade:** o `get.ps1` de cada release contém o SHA-256 do `Clean.ps1` e interrompe a execução se não conferir.
+- **Privacidade:** nenhuma telemetria. A única requisição de rede é o download inicial.
+
+Mais detalhes em [SECURITY.md](SECURITY.md).
 
 ## Requisitos
 
-Windows 10 ou 11 · PowerShell 5.1+ (já incluso no Windows) · conta com direitos de administrador.
+- Windows 10 ou 11
+- PowerShell 5.1 ou superior (incluso no Windows)
+- Conta com permissões de administrador
 
-## Solução de problemas
+## Perguntas frequentes
 
-| Sintoma | Causa / solução |
-|---|---|
-| `a execução de scripts foi desabilitada` | Política de grupo (`MachinePolicy`) bloqueando scripts. O Clean já usa `-ExecutionPolicy Bypass` no processo, mas GPO tem precedência: fale com o administrador de TI. |
-| `FALHA DE INTEGRIDADE` | O arquivo baixado não é o publicado na release (rede corporativa com proxy que altera conteúdo?). **Não execute.** Baixe de outra rede e confira o `SHA256SUMS` da release. |
-| Poucos MB liberados | Navegadores abertos mantêm arquivos em uso. Use `-CloseApps`. |
-| `Outra instância do Clean já está em execução` | Há outro Clean aberto (ou travado). Encerre-o no Gerenciador de Tarefas. |
-| Reverter algo | Use o ponto de restauração criado no início, ou o backup em `%ProgramData%\Clean\Backups`. |
+**Como desfazer uma limpeza?** Use o ponto de restauração criado no início da execução. Caches e temporários são recriados pelo Windows e pelos aplicativos.
 
-O log completo de cada execução fica em `%ProgramData%\Clean\logs`.
+**Onde ficam os logs?** Em `%ProgramData%\Clean\logs` (os 20 mais recentes são mantidos).
 
-## Publicando o seu link (para quem mantém o projeto)
+**Por que liberou pouco espaço?** Navegadores abertos mantêm arquivos em uso. Feche-os ou use `-CloseApps`.
 
-O comando funciona assim que existir uma release. Há três formas de ter a URL, da mais simples à mais "bonita":
+**Aparece "FALHA DE INTEGRIDADE".** O arquivo baixado não corresponde ao publicado. Não execute; tente novamente em outra rede e compare com o `SHA256SUMS` da release.
 
-1. **Direto do GitHub (grátis, imediato).**
-   `irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1 | iex`
-2. **Domínio curto com Cloudflare Worker (recomendado).** Compre/aponte um domínio (ex.: `clean.win`) para o
-   Cloudflare, publique [`infra/cloudflare-worker`](infra/cloudflare-worker) com `npx wrangler deploy` e descomente a rota em
-   `wrangler.toml`. O Worker serve o `get.ps1` da última release em `/` e versões fixas em `/v/<versão>`.
-3. **Qualquer redirecionador 302.** `irm` segue redirecionamentos; basta apontar `get.seudominio` para o link da opção 1.
+**A execução de scripts está bloqueada.** Uma política de grupo (`MachinePolicy`) tem precedência sobre o `-ExecutionPolicy Bypass` usado pelo Clean. Procure o administrador de TI.
 
-> ⚠️ `clean.win` é só o exemplo do README: o domínio precisa ser **seu**. Confirme a disponibilidade no registrador
-> e atualize as URLs deste README e o `REPO` em `infra/cloudflare-worker/worker.js`.
+## Contribuição e licença
 
-### Lançando uma versão
-
-```bash
-# 1. Atualize $script:Version em Clean.ps1 e o CHANGELOG.md
-git commit -am "release: 4.0.1" && git tag v4.0.1 && git push --follow-tags
-```
-
-O workflow `Release` roda lint + testes, confere que a tag bate com `$script:Version`, carimba tag e SHA-256 no
-`get.ps1`, gera `SHA256SUMS`, o atestado de procedência e publica `Clean.ps1`, `get.ps1` e `SHA256SUMS`.
-
-## Desenvolvimento
-
-```powershell
-Install-Module Pester -MinimumVersion 5.5 -Scope CurrentUser
-Invoke-Pester ./tests                      # testes
-.\Clean.ps1 -Mode Deep -DryRun             # teste de fumaça (como administrador)
-```
-
-Para criar um módulo, use `Register-CleanModule` em `Clean.ps1` (nome, título, risco, modo mínimo, `-Run`, opcional `-Test`
-para "não aplicável"). Regras: respeitar `$script:Cfg.DryRun`, nunca apagar fora de caminhos conhecidos, e que
-risco `High` só exista no modo `Deep`. A suíte de testes valida essas invariantes.
-
-## Licença
-
-[MIT](LICENSE) © Kildery
+Veja [CONTRIBUTING.md](CONTRIBUTING.md) para desenvolvimento e publicação de versões. Distribuído sob a licença [MIT](LICENSE).
