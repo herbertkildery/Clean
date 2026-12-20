@@ -2,6 +2,11 @@
 
 Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/) e [SemVer](https://semver.org/lang/pt-BR/).
 
+## [4.0.2] - 2026-12-20
+
+### Corrigido
+- Sem `-Only`/`-Skip`, nenhum módulo era selecionado ("Módulo desconhecido: ''"): uma lista vazia virava `@('')`.
+
 ## [4.0.1] - 2026-12-20
 
 ### Corrigido
