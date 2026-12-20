@@ -167,6 +167,14 @@ Describe 'Registro de módulos' {
     It 'rede é a última etapa' {
         ($script:Registry | Select-Object -Last 1).Name | Should -Be 'NetworkReset'
     }
+    It 'sem -Only/-Skip (lista vazia vira $null) o modo Deep seleciona todos os módulos' {
+        # Regressão 4.0.2: Split-NameList $null -> $null -> @('') fazia nenhum módulo ser selecionado.
+        Set-CleanConfig -Mode 'Deep' -Only (Split-NameList $null) -Skip (Split-NameList $null)
+        @($script:Cfg.Only).Count | Should -Be 0
+        @($script:Cfg.Skip).Count | Should -Be 0
+        @(Get-SelectedModule).Count | Should -Be $script:Registry.Count
+        Set-CleanConfig -Mode 'Standard' -Only @() -Skip @()
+    }
     It 'Get-SelectedModule respeita modo, -Only e -Skip' {
         Set-CleanConfig -Mode 'Safe' -Only @() -Skip @()
         @(Get-SelectedModule | Where-Object { $_.MinMode -ne 'Safe' }).Count | Should -Be 0
