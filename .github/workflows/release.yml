@@ -1,0 +1,51 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  release:
+    needs: checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir tag x versão do script
+        run: |
+          TAG="${GITHUB_REF_NAME#v}"
+          VER=$(grep -oP "script:Version = '\K[^']+" Clean.ps1)
+          echo "tag=$TAG script=$VER"
+          [ "$TAG" = "$VER" ] || { echo "A tag ($TAG) difere de \$script:Version ($VER)"; exit 1; }
+
+      - name: Carimbar hash e tag no get.ps1
+        run: |
+          mkdir dist
+          cp Clean.ps1 dist/Clean.ps1
+          HASH=$(sha256sum dist/Clean.ps1 | cut -d' ' -f1 | tr 'a-f' 'A-F')
+          sed -e "s/__CLEAN_TAG__/${GITHUB_REF_NAME}/" -e "s/__CLEAN_SHA256__/${HASH}/" get.ps1 > dist/get.ps1
+          grep -q "__CLEAN_" dist/get.ps1 && { echo "placeholder não substituído"; exit 1; }
+          (cd dist && sha256sum Clean.ps1 get.ps1 > SHA256SUMS)
+          cat dist/SHA256SUMS
+
+      - name: Atestado de procedência (build provenance)
+        uses: actions/attest-build-provenance@v1
+        with:
+          subject-path: |
+            dist/Clean.ps1
+            dist/get.ps1
+
+      - name: Publicar release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/Clean.ps1 dist/get.ps1 dist/SHA256SUMS \
+            --title "Clean $GITHUB_REF_NAME" --generate-notes

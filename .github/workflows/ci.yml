@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+jobs:
+  lint-and-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: PSScriptAnalyzer
+        shell: pwsh
+        run: |
+          Install-Module PSScriptAnalyzer -Force -Scope CurrentUser
+          $results = Invoke-ScriptAnalyzer -Path . -Recurse -Settings ./PSScriptAnalyzerSettings.psd1
+          $results | Format-Table RuleName, Severity, ScriptName, Line, Message -AutoSize | Out-String -Width 220 | Write-Host
+          if ($results | Where-Object Severity -eq 'Error') { exit 1 }
+
+      - name: Pester
+        shell: pwsh
+        run: |
+          Install-Module Pester -MinimumVersion 5.5.0 -Force -SkipPublisherCheck -Scope CurrentUser
+          Invoke-Pester -Path ./tests -CI -Output Detailed
+
+      - name: Parse no Windows PowerShell 5.1
+        shell: powershell
+        run: |
+          foreach ($f in 'Clean.ps1','get.ps1') {
+            $e = $null; $t = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$t, [ref]$e)
+            if ($e.Count) { $e | Format-List; exit 1 }
+          }
+
+      - name: Smoke test (DryRun Deep, Windows PowerShell 5.1, elevado)
+        shell: powershell
+        run: |
+          .\Clean.ps1 -Mode Deep -DryRun -Yes -NoRestorePoint
+          if ($LASTEXITCODE -ne 0) { throw "Clean.ps1 retornou $LASTEXITCODE" }
