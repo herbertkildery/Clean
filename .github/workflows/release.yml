@@ -8,6 +8,7 @@ permissions:
   contents: write
   id-token: write
   attestations: write
+  pages: write
 
 jobs:
   checks:
@@ -49,3 +50,25 @@ jobs:
         run: |
           gh release create "$GITHUB_REF_NAME" dist/Clean.ps1 dist/get.ps1 dist/SHA256SUMS \
             --title "Clean $GITHUB_REF_NAME" --generate-notes
+
+      # Link curto: https://<usuario>.github.io/<repo>  ->  get.ps1 da última release.
+      # Publicado como index.html para o Pages servir texto (irm recebe uma string).
+      - name: Montar site do GitHub Pages
+        run: |
+          mkdir site
+          cp dist/get.ps1 site/index.html
+          touch site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  pages:
+    needs: release
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
