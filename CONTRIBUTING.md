@@ -36,6 +36,14 @@ A suíte de testes valida essas regras.
 
 O workflow **Release** executa lint e testes, confere se a tag corresponde a `$script:Version`, grava a tag e o SHA-256 no `get.ps1`, gera `SHA256SUMS` e o atestado de procedência, e publica `Clean.ps1`, `get.ps1` e `SHA256SUMS`.
 
-## Domínio curto (opcional)
+## Link curto (GitHub Pages)
 
-Para um endereço como `https://get.seudominio.com`, publique o Worker de [`infra/cloudflare-worker`](infra/cloudflare-worker) com `npx wrangler deploy` e ative a rota em `wrangler.toml`. Ele serve o `get.ps1` da última release em `/` e versões fixas em `/v/<versão>`. Qualquer redirecionador 302 para o link da release também funciona, pois o `irm` segue redirecionamentos.
+A cada release, o workflow publica o `get.ps1` carimbado em `https://<usuario>.github.io/Clean`. Configuração única:
+
+1. **Settings → Pages → Source: GitHub Actions**.
+2. **Settings → Environments → github-pages → Deployment branches and tags**: adicione a regra de tag `v*`
+   (por padrão o ambiente só aceita deploy a partir de branches, e a release é disparada por tag).
+
+Validação após o primeiro deploy: `(irm https://<usuario>.github.io/Clean).GetType().Name` deve retornar `String`.
+
+Alternativa com domínio próprio: o Worker em [`infra/cloudflare-worker`](infra/cloudflare-worker) serve o mesmo conteúdo em um domínio personalizado.
