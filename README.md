@@ -21,7 +21,7 @@
 Abra o PowerShell e execute:
 
 ```powershell
-irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1 | iex
+irm https://herbertkildery.github.io/Clean | iex
 ```
 
 O Clean solicita privilégios de administrador automaticamente. Antes de executar, o script baixado é verificado por **SHA-256** — se não conferir com o publicado, nada roda.
@@ -29,7 +29,7 @@ O Clean solicita privilégios de administrador automaticamente. Antes de executa
 Para passar parâmetros:
 
 ```powershell
-& ([scriptblock]::Create((irm https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1))) -Mode Safe -DryRun
+& ([scriptblock]::Create((irm https://herbertkildery.github.io/Clean))) -Mode Safe -DryRun
 ```
 
 ## 🎚️ Modos
@@ -116,7 +116,7 @@ Execute `-List` para ver a lista completa na sua versão.
 Os exemplos usam `$u` como atalho para o endereço do script:
 
 ```powershell
-$u = 'https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1'
+$u = 'https://herbertkildery.github.io/Clean'
 ```
 
 ```powershell
@@ -137,7 +137,7 @@ $u = 'https://github.com/herbertkildery/Clean/releases/latest/download/get.ps1'
 ```
 
 Para fixar uma versão específica, use o link da release correspondente:
-`https://github.com/herbertkildery/Clean/releases/download/v4.0.2/get.ps1`
+`https://github.com/herbertkildery/Clean/releases/download/v4.0.3/get.ps1`
 
 Para ler o código antes de executar:
 
